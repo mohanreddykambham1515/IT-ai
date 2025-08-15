@@ -1,0 +1,528 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgentFlow - Autonomous AI Project Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                fontFamily: {
+                    'inter': ['Inter', 'sans-serif'],
+                },
+                colors: {
+                    'brand-blue': '#2563eb',
+                    'brand-cyan': '#0891b2',
+                    'brand-emerald': '#10b981',
+                }
+            }
+        }
+    };
+    </script>
+</head>
+<body class="font-inter bg-slate-50 text-slate-800">
+    <!-- @COMPONENT: Header Navigation -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 bg-gradient-to-br from-brand-blue to-brand-cyan rounded-lg flex items-center justify-center">
+                                <i class="fas fa-robot text-white text-sm"></i>
+                            </div>
+                            <h1 class="ml-3 text-xl font-semibold text-slate-900">AgentFlow</h1>
+                        </div>
+                    </div>
+                </div>
+                <nav class="hidden md:flex space-x-8">
+                    <a href="#" class="text-brand-blue border-b-2 border-brand-blue px-1 pb-4 text-sm font-medium">Dashboard</a>
+                    <a href="#" class="text-slate-500 hover:text-slate-700 px-1 pb-4 text-sm font-medium">Projects</a>
+                    <a href="#" class="text-slate-500 hover:text-slate-700 px-1 pb-4 text-sm font-medium">Agents</a>
+                    <a href="#" class="text-slate-500 hover:text-slate-700 px-1 pb-4 text-sm font-medium">Settings</a>
+                </nav>
+                <div class="flex items-center space-x-4">
+                    <button class="text-slate-400 hover:text-slate-600">
+                        <i class="fas fa-bell text-lg"></i>
+                    </button>
+                    <div class="w-8 h-8 bg-slate-200 rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-slate-600 text-sm"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header Navigation -->
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- @COMPONENT: Main Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Left Column: Project Input & Quick Stats -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- @COMPONENT: Project Creation Form -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-plus-circle text-brand-blue text-lg mr-2"></i>
+                        <h2 class="text-lg font-semibold text-slate-900">New Project</h2>
+                    </div>
+                    
+                    <form class="space-y-4" data-mock="true">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">Project Name</label>
+                            <input type="text" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-blue focus:border-transparent" placeholder="E-commerce Website Development" data-bind="project.name">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">Project Requirements</label>
+                            <textarea rows="4" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-blue focus:border-transparent resize-none" placeholder="I need a modern e-commerce website with user authentication, product catalog, shopping cart, payment integration, and admin dashboard..." data-bind="project.requirements"></textarea>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">Priority Level</label>
+                            <select class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-blue focus:border-transparent" data-bind="project.priority">
+                                <option>High Priority</option>
+                                <option>Medium Priority</option>
+                                <option>Low Priority</option>
+                            </select>
+                        </div>
+                        
+                        <button type="button" class="w-full bg-brand-blue text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium" data-event="click:createProject">
+                            <i class="fas fa-magic mr-2"></i>
+                            Create AI Project Team
+                        </button>
+                    </form>
+                </div>
+                <!-- @END_COMPONENT: Project Creation Form -->
+
+                <!-- @COMPONENT: Quick Stats -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-900 mb-4">Quick Stats</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-slate-600">Active Projects</span>
+                            <span class="text-sm font-semibold text-slate-900" data-bind="stats.activeProjects">12</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-slate-600">AI Agents Running</span>
+                            <span class="text-sm font-semibold text-brand-cyan" data-bind="stats.activeAgents">47</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-slate-600">Tasks Completed Today</span>
+                            <span class="text-sm font-semibold text-brand-emerald" data-bind="stats.tasksCompleted">23</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-slate-600">Pending Approvals</span>
+                            <span class="text-sm font-semibold text-orange-500" data-bind="stats.pendingApprovals">3</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: Quick Stats -->
+            </div>
+
+            <!-- Right Column: Main Dashboard -->
+            <div class="lg:col-span-2 space-y-6">
+                
+                <!-- @COMPONENT: Active Project Overview -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-lg font-semibold text-slate-900">Current Project: E-commerce Platform</h2>
+                        <div class="flex items-center space-x-2">
+                            <span class="px-2 py-1 bg-brand-emerald/10 text-brand-emerald text-xs font-medium rounded-full">In Progress</span>
+                            <span class="text-sm text-slate-500">73% Complete</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Progress Bar -->
+                    <div class="mb-6">
+                        <div class="w-full bg-slate-200 rounded-full h-2">
+                            <div class="bg-brand-emerald h-2 rounded-full" style="width: 73%"></div>
+                        </div>
+                    </div>
+
+                    <!-- @COMPONENT: AI Agents Section -->
+                    <div class="mb-6">
+                        <h3 class="text-md font-semibold text-slate-900 mb-4 flex items-center">
+                            <i class="fas fa-users-gear text-brand-cyan mr-2"></i>
+                            Active AI Agents
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <!-- @MAP: agents.map(agent => ( -->
+                            <div class="bg-slate-50 rounded-lg p-4 border border-slate-200" data-mock="true">
+                                <div class="flex items-center mb-2">
+                                    <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-code text-white text-xs"></i>
+                                    </div>
+                                    <div class="ml-2">
+                                        <div class="text-sm font-medium text-slate-900" data-bind="agent.name">Frontend Dev</div>
+                                        <div class="flex items-center">
+                                            <div class="w-2 h-2 bg-brand-emerald rounded-full mr-1"></div>
+                                            <span class="text-xs text-slate-500">Active</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-slate-600" data-bind="agent.currentTask">Building React components</p>
+                            </div>
+
+                            <div class="bg-slate-50 rounded-lg p-4 border border-slate-200" data-mock="true">
+                                <div class="flex items-center mb-2">
+                                    <div class="w-8 h-8 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-database text-white text-xs"></i>
+                                    </div>
+                                    <div class="ml-2">
+                                        <div class="text-sm font-medium text-slate-900" data-bind="agent.name">Backend Dev</div>
+                                        <div class="flex items-center">
+                                            <div class="w-2 h-2 bg-brand-emerald rounded-full mr-1"></div>
+                                            <span class="text-xs text-slate-500">Active</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-slate-600" data-bind="agent.currentTask">Setting up API endpoints</p>
+                            </div>
+
+                            <div class="bg-slate-50 rounded-lg p-4 border border-slate-200" data-mock="true">
+                                <div class="flex items-center mb-2">
+                                    <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-paint-brush text-white text-xs"></i>
+                                    </div>
+                                    <div class="ml-2">
+                                        <div class="text-sm font-medium text-slate-900" data-bind="agent.name">UI Designer</div>
+                                        <div class="flex items-center">
+                                            <div class="w-2 h-2 bg-orange-400 rounded-full mr-1"></div>
+                                            <span class="text-xs text-slate-500">Waiting</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-slate-600" data-bind="agent.currentTask">Awaiting approval</p>
+                            </div>
+
+                            <div class="bg-slate-50 rounded-lg p-4 border border-slate-200" data-mock="true">
+                                <div class="flex items-center mb-2">
+                                    <div class="w-8 h-8 bg-gradient-to-br from-red-500 to-red-600 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-bug text-white text-xs"></i>
+                                    </div>
+                                    <div class="ml-2">
+                                        <div class="text-sm font-medium text-slate-900" data-bind="agent.name">QA Tester</div>
+                                        <div class="flex items-center">
+                                            <div class="w-2 h-2 bg-slate-400 rounded-full mr-1"></div>
+                                            <span class="text-xs text-slate-500">Idle</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-slate-600" data-bind="agent.currentTask">Ready to test</p>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: AI Agents Section -->
+
+                    <!-- @COMPONENT: Task Breakdown -->
+                    <div>
+                        <h3 class="text-md font-semibold text-slate-900 mb-4 flex items-center">
+                            <i class="fas fa-tasks text-brand-blue mr-2"></i>
+                            Task Breakdown
+                        </h3>
+                        <div class="space-y-3">
+                            <!-- @MAP: tasks.map(task => ( -->
+                            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-200" data-mock="true">
+                                <div class="flex items-center">
+                                    <div class="w-6 h-6 bg-brand-emerald rounded-full flex items-center justify-center mr-3">
+                                        <i class="fas fa-check text-white text-xs"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-medium text-slate-900" data-bind="task.title">User Authentication System</div>
+                                        <div class="text-xs text-slate-500" data-bind="task.assignedTo">Assigned to: Backend Dev Agent</div>
+                                    </div>
+                                </div>
+                                <span class="px-2 py-1 bg-brand-emerald/10 text-brand-emerald text-xs font-medium rounded-full">Completed</span>
+                            </div>
+
+                            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-200" data-mock="true">
+                                <div class="flex items-center">
+                                    <div class="w-6 h-6 bg-brand-blue rounded-full flex items-center justify-center mr-3">
+                                        <i class="fas fa-play text-white text-xs"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-medium text-slate-900" data-bind="task.title">Product Catalog Interface</div>
+                                        <div class="text-xs text-slate-500" data-bind="task.assignedTo">Assigned to: Frontend Dev Agent</div>
+                                    </div>
+                                </div>
+                                <span class="px-2 py-1 bg-brand-blue/10 text-brand-blue text-xs font-medium rounded-full">In Progress</span>
+                            </div>
+
+                            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-200" data-mock="true">
+                                <div class="flex items-center">
+                                    <div class="w-6 h-6 bg-orange-400 rounded-full flex items-center justify-center mr-3">
+                                        <i class="fas fa-pause text-white text-xs"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-medium text-slate-900" data-bind="task.title">Payment Gateway Integration</div>
+                                        <div class="text-xs text-slate-500" data-bind="task.assignedTo">Assigned to: Backend Dev Agent</div>
+                                    </div>
+                                </div>
+                                <span class="px-2 py-1 bg-orange-100 text-orange-600 text-xs font-medium rounded-full">Needs Permission</span>
+                            </div>
+
+                            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-200" data-mock="true">
+                                <div class="flex items-center">
+                                    <div class="w-6 h-6 bg-slate-300 rounded-full flex items-center justify-center mr-3">
+                                        <i class="fas fa-clock text-slate-600 text-xs"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-medium text-slate-900" data-bind="task.title">Admin Dashboard Development</div>
+                                        <div class="text-xs text-slate-500" data-bind="task.assignedTo">Unassigned</div>
+                                    </div>
+                                </div>
+                                <span class="px-2 py-1 bg-slate-100 text-slate-600 text-xs font-medium rounded-full">Pending</span>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: Task Breakdown -->
+                </div>
+                <!-- @END_COMPONENT: Active Project Overview -->
+
+                <!-- @COMPONENT: Pending Approvals & Permissions -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-lg font-semibold text-slate-900 flex items-center">
+                            <i class="fas fa-exclamation-triangle text-orange-500 mr-2"></i>
+                            Pending Approvals
+                        </h2>
+                        <span class="px-2 py-1 bg-orange-100 text-orange-600 text-xs font-medium rounded-full">3 Items</span>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <!-- @MAP: approvals.map(approval => ( -->
+                        <div class="border border-orange-200 rounded-lg p-4 bg-orange-50/30" data-mock="true">
+                            <div class="flex items-start justify-between">
+                                <div class="flex-1">
+                                    <div class="flex items-center mb-2">
+                                        <i class="fas fa-download text-orange-500 mr-2"></i>
+                                        <h4 class="text-sm font-semibold text-slate-900" data-bind="approval.title">External Library Download Request</h4>
+                                    </div>
+                                    <p class="text-sm text-slate-600 mb-3" data-bind="approval.description">Backend Dev Agent requests permission to download Stripe SDK for payment processing</p>
+                                    <div class="flex items-center text-xs text-slate-500">
+                                        <i class="fas fa-robot mr-1"></i>
+                                        <span data-bind="approval.requestedBy">Backend Dev Agent</span>
+                                        <span class="mx-2">•</span>
+                                        <span data-bind="approval.timestamp">2 minutes ago</span>
+                                    </div>
+                                </div>
+                                <div class="flex space-x-2 ml-4">
+                                    <button class="px-3 py-1 bg-brand-emerald text-white text-xs rounded-lg hover:bg-green-600 transition-colors" data-event="click:approveRequest">
+                                        <i class="fas fa-check mr-1"></i>Approve
+                                    </button>
+                                    <button class="px-3 py-1 bg-red-500 text-white text-xs rounded-lg hover:bg-red-600 transition-colors" data-event="click:denyRequest">
+                                        <i class="fas fa-times mr-1"></i>Deny
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border border-orange-200 rounded-lg p-4 bg-orange-50/30" data-mock="true">
+                            <div class="flex items-start justify-between">
+                                <div class="flex-1">
+                                    <div class="flex items-center mb-2">
+                                        <i class="fas fa-file-alt text-orange-500 mr-2"></i>
+                                        <h4 class="text-sm font-semibold text-slate-900" data-bind="approval.title">Final Design Review</h4>
+                                    </div>
+                                    <p class="text-sm text-slate-600 mb-3" data-bind="approval.description">UI Designer Agent has completed the homepage design and requests approval before implementation</p>
+                                    <div class="flex items-center text-xs text-slate-500">
+                                        <i class="fas fa-robot mr-1"></i>
+                                        <span data-bind="approval.requestedBy">UI Designer Agent</span>
+                                        <span class="mx-2">•</span>
+                                        <span data-bind="approval.timestamp">15 minutes ago</span>
+                                    </div>
+                                </div>
+                                <div class="flex space-x-2 ml-4">
+                                    <button class="px-3 py-1 bg-brand-blue text-white text-xs rounded-lg hover:bg-blue-700 transition-colors" data-event="click:reviewDesign">
+                                        <i class="fas fa-eye mr-1"></i>Review
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border border-orange-200 rounded-lg p-4 bg-orange-50/30" data-mock="true">
+                            <div class="flex items-start justify-between">
+                                <div class="flex-1">
+                                    <div class="flex items-center mb-2">
+                                        <i class="fas fa-cloud text-orange-500 mr-2"></i>
+                                        <h4 class="text-sm font-semibold text-slate-900" data-bind="approval.title">Cloud Service Access</h4>
+                                    </div>
+                                    <p class="text-sm text-slate-600 mb-3" data-bind="approval.description">DevOps Agent needs access to AWS S3 for image storage setup</p>
+                                    <div class="flex items-center text-xs text-slate-500">
+                                        <i class="fas fa-robot mr-1"></i>
+                                        <span data-bind="approval.requestedBy">DevOps Agent</span>
+                                        <span class="mx-2">•</span>
+                                        <span data-bind="approval.timestamp">32 minutes ago</span>
+                                    </div>
+                                </div>
+                                <div class="flex space-x-2 ml-4">
+                                    <button class="px-3 py-1 bg-brand-emerald text-white text-xs rounded-lg hover:bg-green-600 transition-colors" data-event="click:approveRequest">
+                                        <i class="fas fa-check mr-1"></i>Approve
+                                    </button>
+                                    <button class="px-3 py-1 bg-red-500 text-white text-xs rounded-lg hover:bg-red-600 transition-colors" data-event="click:denyRequest">
+                                        <i class="fas fa-times mr-1"></i>Deny
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: Pending Approvals & Permissions -->
+            </div>
+        </div>
+        <!-- @END_COMPONENT: Main Content Grid -->
+
+        <!-- @COMPONENT: Recent Activity Feed -->
+        <div class="mt-8 bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <h2 class="text-lg font-semibold text-slate-900 mb-4 flex items-center">
+                <i class="fas fa-history text-slate-600 mr-2"></i>
+                Recent Activity
+            </h2>
+            <div class="space-y-4">
+                <!-- @MAP: activities.map(activity => ( -->
+                <div class="flex items-center p-3 hover:bg-slate-50 rounded-lg transition-colors" data-mock="true">
+                    <div class="w-8 h-8 bg-brand-emerald/10 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-check-circle text-brand-emerald text-sm"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-sm text-slate-900" data-bind="activity.message">
+                            <span class="font-medium">Frontend Dev Agent</span> completed task: "User Registration Form"
+                        </p>
+                        <p class="text-xs text-slate-500" data-bind="activity.timestamp">3 minutes ago</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center p-3 hover:bg-slate-50 rounded-lg transition-colors" data-mock="true">
+                    <div class="w-8 h-8 bg-brand-blue/10 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-robot text-brand-blue text-sm"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-sm text-slate-900" data-bind="activity.message">
+                            New <span class="font-medium">Database Agent</span> created for data migration tasks
+                        </p>
+                        <p class="text-xs text-slate-500" data-bind="activity.timestamp">7 minutes ago</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center p-3 hover:bg-slate-50 rounded-lg transition-colors" data-mock="true">
+                    <div class="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-exclamation-circle text-orange-500 text-sm"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-sm text-slate-900" data-bind="activity.message">
+                            <span class="font-medium">Backend Dev Agent</span> requested permission for external API access
+                        </p>
+                        <p class="text-xs text-slate-500" data-bind="activity.timestamp">12 minutes ago</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center p-3 hover:bg-slate-50 rounded-lg transition-colors" data-mock="true">
+                    <div class="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-play-circle text-purple-500 text-sm"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-sm text-slate-900" data-bind="activity.message">
+                            Project "E-commerce Platform" task breakdown completed - 12 tasks identified
+                        </p>
+                        <p class="text-xs text-slate-500" data-bind="activity.timestamp">18 minutes ago</p>
+                    </div>
+                </div>
+                <!-- @END_MAP )) -->
+            </div>
+            
+            <div class="mt-4 pt-4 border-t border-slate-200">
+                <button class="text-sm text-brand-blue hover:text-blue-700 font-medium" data-event="click:viewAllActivity">
+                    View all activity <i class="fas fa-arrow-right ml-1"></i>
+                </button>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: Recent Activity Feed -->
+    </div>
+
+    <script>
+    // TODO: Implement business logic, API calls, and state management
+    (function() {
+        // Mock interactive behaviors for demonstration
+        
+        // @STATE: projects:array = []
+        // @STATE: agents:array = []
+        // @STATE: currentProject:object = null
+        // @STATE: pendingApprovals:array = []
+        
+        // Form submission handler
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('[data-event*="createProject"]')) {
+                // TODO: Integrate with OpenAI API for project breakdown
+                // TODO: Create dynamic AI agents based on project requirements
+                console.log('Creating AI project team...');
+                // Mock success feedback
+                const button = e.target.closest('button');
+                const originalText = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Creating Agents...';
+                button.disabled = true;
+                
+                setTimeout(() => {
+                    button.innerHTML = '<i class="fas fa-check mr-2"></i>Team Created!';
+                    button.classList.remove('bg-brand-blue', 'hover:bg-blue-700');
+                    button.classList.add('bg-brand-emerald');
+                    
+                    setTimeout(() => {
+                        button.innerHTML = originalText;
+                        button.disabled = false;
+                        button.classList.remove('bg-brand-emerald');
+                        button.classList.add('bg-brand-blue', 'hover:bg-blue-700');
+                    }, 2000);
+                }, 1500);
+            }
+            
+            // Approval handlers
+            if (e.target.closest('[data-event*="approveRequest"]')) {
+                // TODO: Implement approval workflow
+                console.log('Approving request...');
+                const approvalCard = e.target.closest('.border-orange-200');
+                if (approvalCard) {
+                    approvalCard.classList.remove('border-orange-200', 'bg-orange-50/30');
+                    approvalCard.classList.add('border-green-200', 'bg-green-50/30');
+                    const buttons = approvalCard.querySelectorAll('button');
+                    buttons.forEach(btn => btn.style.display = 'none');
+                    
+                    // Add approved status
+                    const statusDiv = document.createElement('div');
+                    statusDiv.innerHTML = '<span class="px-2 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full"><i class="fas fa-check mr-1"></i>Approved</span>';
+                    approvalCard.querySelector('.flex.space-x-2').appendChild(statusDiv);
+                }
+            }
+            
+            if (e.target.closest('[data-event*="denyRequest"]')) {
+                // TODO: Implement denial workflow
+                console.log('Denying request...');
+                const approvalCard = e.target.closest('.border-orange-200');
+                if (approvalCard) {
+                    approvalCard.style.opacity = '0.5';
+                    const buttons = approvalCard.querySelectorAll('button');
+                    buttons.forEach(btn => btn.style.display = 'none');
+                    
+                    // Add denied status
+                    const statusDiv = document.createElement('div');
+                    statusDiv.innerHTML = '<span class="px-2 py-1 bg-red-100 text-red-700 text-xs font-medium rounded-full"><i class="fas fa-times mr-1"></i>Denied</span>';
+                    approvalCard.querySelector('.flex.space-x-2').appendChild(statusDiv);
+                }
+            }
+        });
+        
+        // @FUNCTIONALITY: This dashboard should implement real-time updates of agent status and project progress
+        // TODO: Connect to WebSocket for live updates
+        // TODO: Implement OpenAI integration for intelligent task breakdown
+        // TODO: Add file upload capabilities for project assets
+        // TODO: Implement user permission management system
+    })();
+    </script>
+</body>
+</html>

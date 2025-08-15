@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Company Runner - Autonomous Agent Management Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                fontFamily: {
+                    'inter': ['Inter', 'sans-serif'],
+                },
+                colors: {
+                    'slate-850': '#1a2332',
+                    'slate-900': '#0f172a',
+                    'slate-950': '#020617',
+                }
+            }
+        }
+    };
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .gradient-border {
+            background: linear-gradient(45deg, #4F46E5, #7C3AED);
+            padding: 2px;
+            border-radius: 0.75rem;
+        }
+        .gradient-border > div {
+            background: #1E293B;
+            border-radius: 0.5rem;
+        }
+        .typing-indicator {
+            display: inline-block;
+            animation: blink 1.5s infinite;
+        }
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, #10B981 0%, #3B82F6 100%);
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-white min-h-screen">
+
+    <!-- @COMPONENT: MainLayout -->
+    <div class="flex h-screen overflow-hidden">
+        
+        <!-- @COMPONENT: Sidebar -->
+        <div class="w-64 bg-slate-850 border-r border-slate-700 flex flex-col">
+            <!-- @END_COMPONENT: Sidebar -->
+            <div class="p-6 border-b border-slate-700">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-robot text-white text-sm"></i>
+                    </div>
+                    <h1 class="text-xl font-bold text-white">AI Company Runner</h1>
+                </div>
+            </div>
+            
+            <nav class="flex-1 p-4 space-y-2">
+                <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-lg bg-indigo-600 text-white font-medium">
+                    <i class="fas fa-tachometer-alt text-sm"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-700 transition-colors">
+                    <i class="fas fa-project-diagram text-sm"></i>
+                    <span>Projects</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-700 transition-colors">
+                    <i class="fas fa-users-cog text-sm"></i>
+                    <span>Agents</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-700 transition-colors">
+                    <i class="fas fa-history text-sm"></i>
+                    <span>Work Logs</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-700 transition-colors">
+                    <i class="fas fa-cog text-sm"></i>
+                    <span>Settings</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- @COMPONENT: MainContent -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- @END_COMPONENT: MainContent -->
+            
+            <!-- @COMPONENT: Header -->
+            <header class="bg-slate-850 border-b border-slate-700 px-6 py-4">
+                <!-- @END_COMPONENT: Header -->
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white">Project Dashboard</h2>
+                        <p class="text-slate-400 text-sm">AI agents are autonomously managing your company</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <!-- @STATE: isOnline:boolean = true -->
+                        <div class="flex items-center space-x-2">
+                            <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                            <span class="text-sm text-slate-300">5 agents online</span>
+                        </div>
+                        <button class="bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded-lg font-medium transition-colors" data-event="click:handleNewProject">
+                            <i class="fas fa-plus mr-2"></i>New Project
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- @COMPONENT: MainDashboard -->
+            <main class="flex-1 overflow-auto p-6">
+                <!-- @END_COMPONENT: MainDashboard -->
+                
+                <!-- Project Input Section -->
+                <!-- @COMPONENT: ProjectInput -->
+                <div class="mb-8">
+                    <!-- @END_COMPONENT: ProjectInput -->
+                    <div class="bg-slate-800 rounded-xl border border-slate-700 p-6">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center">
+                            <i class="fas fa-lightbulb text-yellow-500 mr-3"></i>
+                            Describe Your Project
+                        </h3>
+                        <div class="space-y-4">
+                            <textarea 
+                                class="w-full h-32 bg-slate-700 border border-slate-600 rounded-lg px-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none" 
+                                placeholder="Describe what you want to build... For example: 'Create an e-commerce website with user authentication, product catalog, shopping cart, and payment integration'"
+                                data-bind="projectDescription"
+                                data-mock="true"><!-- Project description input --></textarea>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-4">
+                                    <label class="flex items-center space-x-2">
+                                        <input type="checkbox" class="w-4 h-4 text-indigo-600 bg-slate-700 border-slate-600 rounded focus:ring-indigo-500" checked>
+                                        <span class="text-sm text-slate-300">Auto-create agents</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2">
+                                        <input type="checkbox" class="w-4 h-4 text-indigo-600 bg-slate-700 border-slate-600 rounded focus:ring-indigo-500">
+                                        <span class="text-sm text-slate-300">Require approval for downloads</span>
+                                    </label>
+                                </div>
+                                <button class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 px-6 py-2 rounded-lg font-medium transition-all" data-event="click:handleProcessProject">
+                                    <i class="fas fa-magic mr-2"></i>Process Project
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Current Project Status -->
+                <!-- @COMPONENT: ProjectStatus -->
+                <div class="mb-8">
+                    <!-- @END_COMPONENT: ProjectStatus -->
+                    <div class="gradient-border">
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold flex items-center">
+                                    <i class="fas fa-rocket text-indigo-500 mr-3"></i>
+                                    Current Project: E-commerce Platform
+                                </h3>
+                                <div class="flex items-center space-x-2">
+                                    <span class="px-3 py-1 bg-yellow-900 text-yellow-300 rounded-full text-sm font-medium">
+                                        <i class="fas fa-clock mr-1"></i>In Progress
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                                <div class="bg-slate-700 rounded-lg p-4 text-center">
+                                    <div class="text-2xl font-bold text-green-400" data-bind="tasksCompleted">12</div>
+                                    <div class="text-sm text-slate-400">Tasks Completed</div>
+                                </div>
+                                <div class="bg-slate-700 rounded-lg p-4 text-center">
+                                    <div class="text-2xl font-bold text-yellow-400" data-bind="tasksInProgress">8</div>
+                                    <div class="text-sm text-slate-400">In Progress</div>
+                                </div>
+                                <div class="bg-slate-700 rounded-lg p-4 text-center">
+                                    <div class="text-2xl font-bold text-slate-400" data-bind="tasksRemaining">5</div>
+                                    <div class="text-sm text-slate-400">Remaining</div>
+                                </div>
+                                <div class="bg-slate-700 rounded-lg p-4 text-center">
+                                    <div class="text-2xl font-bold text-indigo-400" data-bind="activeAgents">5</div>
+                                    <div class="text-sm text-slate-400">Active Agents</div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-sm text-slate-300">Overall Progress</span>
+                                    <span class="text-sm font-medium text-white" data-bind="overallProgress">68%</span>
+                                </div>
+                                <div class="w-full bg-slate-700 rounded-full h-2">
+                                    <div class="progress-bar h-2 rounded-full" style="width: 68%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                    
+                    <!-- Active Agents -->
+                    <!-- @COMPONENT: AgentsPanel -->
+                    <div class="xl:col-span-2">
+                        <!-- @END_COMPONENT: AgentsPanel -->
+                        <div class="bg-slate-800 rounded-xl border border-slate-700">
+                            <div class="p-6 border-b border-slate-700">
+                                <h3 class="text-lg font-semibold flex items-center">
+                                    <i class="fas fa-users-cog text-blue-500 mr-3"></i>
+                                    Active AI Agents
+                                    <span class="ml-2 px-2 py-1 bg-blue-900 text-blue-300 rounded-full text-xs">5 online</span>
+                                </h3>
+                            </div>
+                            
+                            <div class="p-6 space-y-4 max-h-96 overflow-y-auto">
+                                <!-- @MAP: agents.map(agent => ( -->
+                                <!-- Agent 1 -->
+                                <div class="bg-slate-700 rounded-lg p-4 border-l-4 border-green-500" data-mock="true">
+                                    <div class="flex items-start justify-between mb-3">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center">
+                                                <i class="fas fa-code text-white text-sm"></i>
+                                            </div>
+                                            <div>
+                                                <h4 class="font-semibold text-white" data-bind="agent.name">Frontend Developer Agent</h4>
+                                                <p class="text-xs text-slate-400" data-bind="agent.role">React.js & UI Development Specialist</p>
+                                            </div>
+                                        </div>
+                                        <span class="px-2 py-1 bg-green-900 text-green-300 rounded-full text-xs font-medium">
+                                            <i class="fas fa-circle mr-1" style="font-size: 6px;"></i>Active
+                                        </span>
+                                    </div>
+                                    <div class="mb-3">
+                                        <p class="text-sm text-slate-300 mb-2" data-bind="agent.currentTask">
+                                            <span class="typing-indicator">Currently:</span> Building responsive product catalog component with search and filtering functionality
+                                        </p>
+                                        <div class="w-full bg-slate-600 rounded-full h-1.5">
+                                            <div class="bg-green-500 h-1.5 rounded-full transition-all duration-500" style="width: 75%"></div>
+                                        </div>
+                                        <p class="text-xs text-slate-400 mt-1" data-bind="agent.progress">75% complete</p>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center space-x-4 text-xs text-slate-400">
+                                            <span><i class="fas fa-clock mr-1"></i>Started 2h ago</span>
+                                            <span><i class="fas fa-check mr-1"></i>3 tasks completed</span>
+                                        </div>
+                                        <button class="text-indigo-400 hover:text-indigo-300 text-xs font-medium" data-event="click:viewAgentDetails">
+                                            View Details <i class="fas fa-chevron-right ml-1"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Agent 2 -->
+                                <div class="bg-slate-700 rounded-lg p-4 border-l-4 border-blue-500" data-mock="true">
+                                    <div class="flex items-start justify-between mb-3">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
+                                                <i class="fas fa-server text-white text-sm"></i>
+                                            </div>
+                                            <div>
+                                                <h4 class="font-semibold text-white" data-bind="agent.name">Backend Developer Agent</h4>
+                                                <p class="text-xs text-slate-400" data-bind="agent.role">Node.js & Database Architecture</p>
+                                            </div>
+                                        </div>
+                                        <span class="px-2 py-1 bg-blue-900 text-blue-300 rounded-full text-xs font-medium">
+                                            <i class="fas fa-circle mr-1" style="font-size: 6px;"></i>Active
+                                        </span>
+                                    </div>
+                                    <div class="mb-3">
+                                        <p class="text-sm text-slate-300 mb-2" data-bind="agent.currentTask">
+                                            <span class="typing-indicator">Currently:</span> Setting up user authentication system with JWT tokens and role-based permissions
+                                        </p>
+                                        <div class="w-full bg-slate-600 rounded-full h-1.5">
+                                            <div class="bg-blue-500 h-1.5 rounded-full transition-all duration-500" style="width: 60%"></div>
+                                        </div>
+                                        <p class="text-xs text-slate-400 mt-1" data-bind="agent.progress">60% complete</p>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center space-x-4 text-xs text-slate-400">
+                                            <span><i class="fas fa-clock mr-1"></i>Started 1h ago</span>
+                                            <span><i class="fas fa-check mr-1"></i>5 tasks completed</span>
+                                        </div>
+                                        <button class="text-indigo-400 hover:text-indigo-300 text-xs font-medium" data-event="click:viewAgentDetails">
+                                            View Details <i class="fas fa-chevron-right ml-1"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Agent 3 -->
+                                <div class="bg-slate-700 rounded-lg p-4 border-l-4 border-purple-500" data-mock="true">
+                                    <div class="flex items-start justify-between mb-3">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-10 h-10 bg-purple-600 rounded-full flex items-center justify-center">
+                                                <i class="fas fa-paint-brush text-white text-sm"></i>
+                                            </div>
+                                            <div>
+                                                <h4 class="font-semibold text-white" data-bind="agent.name">UI/UX Designer Agent</h4>
+                                                <p class="text-xs text-slate-400" data-bind="agent.role">Visual Design & User Experience</p>
+                                            </div>
+                                        </div>
+                                        <span class="px-2 py-1 bg-purple-900 text-purple-300 rounded-full text-xs font-medium">
+                                            <i class="fas fa-circle mr-1" style="font-size: 6px;"></i>Active
+                                        </span>
+                                    </div>
+                                    <div class="mb-3">
+                                        <p class="text-sm text-slate-300 mb-2" data-bind="agent.currentTask">
+                                            <span class="typing-indicator">Currently:</span> Creating mobile-responsive checkout flow wireframes and interaction designs
+                                        </p>
+                                        <div class="w-full bg-slate-600 rounded-full h-1.5">
+                                            <div class="bg-purple-500 h-1.5 rounded-full transition-all duration-500" style="width: 45%"></div>
+                                        </div>
+                                        <p class="text-xs text-slate-400 mt-1" data-bind="agent.progress">45% complete</p>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center space-x-4 text-xs text-slate-400">
+                                            <span><i class="fas fa-clock mr-1"></i>Started 45m ago</span>
+                                            <span><i class="fas fa-check mr-1"></i>2 tasks completed</span>
+                                        </div>
+                                        <button class="text-indigo-400 hover:text-indigo-300 text-xs font-medium" data-event="click:viewAgentDetails">
+                                            View Details <i class="fas fa-chevron-right ml-1"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Agent 4 -->
+                                <div class="bg-slate-700 rounded-lg p-4 border-l-4 border-orange-500" data-mock="true">
+                                    <div class="flex items-start justify-between mb-3">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-10 h-10 bg-orange-600 rounded-full flex items-center justify-center">
+                                                <i class="fas fa-shield-alt text-white text-sm"></i>
+                                            </div>
+                                            <div>
+                                                <h4 class="font-semibold text-white" data-bind="agent.name">Security Specialist Agent</h4>
+                                                <p class="text-xs text-slate-400" data-bind="agent.role">Application Security & Compliance</p>
+                                            </div>
+                                        </div>
+                                        <span class="px-2 py-1 bg-yellow-900 text-yellow-300 rounded-full text-xs font-medium">
+                                            <i class="fas fa-pause mr-1"></i>Requesting Permission
+                                        </span>
+                                    </div>
+                                    <div class="mb-3">
+                                        <p class="text-sm text-slate-300 mb-2" data-bind="agent.currentTask">
+                                            <span class="text-yellow-400">Waiting:</span> Needs permission to download OWASP security libraries and run vulnerability scans
+                                        </p>
+                                        <div class="w-full bg-slate-600 rounded-full h-1.5">
+                                            <div class="bg-orange-500 h-1.5 rounded-full transition-all duration-500" style="width: 30%"></div>
+                                        </div>
+                                        <p class="text-xs text-slate-400 mt-1" data-bind="agent.progress">30% complete</p>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center space-x-4 text-xs text-slate-400">
+                                            <span><i class="fas fa-clock mr-1"></i>Started 30m ago</span>
+                                            <span><i class="fas fa-check mr-1"></i>1 task completed</span>
+                                        </div>
+                                        <button class="bg-yellow-600 hover:bg-yellow-700 px-3 py-1 rounded text-xs font-medium text-white transition-colors" data-event="click:reviewPermission">
+                                            Review Request
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Agent 5 -->
+                                <div class="bg-slate-700 rounded-lg p-4 border-l-4 border-teal-500" data-mock="true">
+                                    <div class="flex items-start justify-between mb-3">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-10 h-10 bg-teal-600 rounded-full flex items-center justify-center">
+                                                <i class="fas fa-bug text-white text-sm"></i>
+                                            </div>
+                                            <div>
+                                                <h4 class="font-semibold text-white" data-bind="agent.name">QA Testing Agent</h4>
+                                                <p class="text-xs text-slate-400" data-bind="agent.role">Automated Testing & Quality Assurance</p>
+                                            </div>
+                                        </div>
+                                        <span class="px-2 py-1 bg-teal-900 text-teal-300 rounded-full text-xs font-medium">
+                                            <i class="fas fa-circle mr-1" style="font-size: 6px;"></i>Active
+                                        </span>
+                                    </div>
+                                    <div class="mb-3">
+                                        <p class="text-sm text-slate-300 mb-2" data-bind="agent.currentTask">
+                                            <span class="typing-indicator">Currently:</span> Writing unit tests for user registration and login functionality
+                                        </p>
+                                        <div class="w-full bg-slate-600 rounded-full h-1.5">
+                                            <div class="bg-teal-500 h-1.5 rounded-full transition-all duration-500" style="width: 85%"></div>
+                                        </div>
+                                        <p class="text-xs text-slate-400 mt-1" data-bind="agent.progress">85% complete</p>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center space-x-4 text-xs text-slate-400">
+                                            <span><i class="fas fa-clock mr-1"></i>Started 3h ago</span>
+                                            <span><i class="fas fa-check mr-1"></i>7 tasks completed</span>
+                                        </div>
+                                        <button class="text-indigo-400 hover:text-indigo-300 text-xs font-medium" data-event="click:viewAgentDetails">
+                                            View Details <i class="fas fa-chevron-right ml-1"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <!-- @END_MAP )) -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Activity Feed & Permissions -->
+                    <div class="space-y-6">
+                        
+                        <!-- Real-time Activity Feed -->
+                        <!-- @COMPONENT: ActivityFeed -->
+                        <div class="bg-slate-800 rounded-xl border border-slate-700">
+                            <!-- @END_COMPONENT: ActivityFeed -->
+                            <div class="p-6 border-b border-slate-700">
+                                <h3 class="text-lg font-semibold flex items-center">
+                                    <i class="fas fa-rss text-green-500 mr-3"></i>
+                                    Live Activity
+                                </h3>
+                            </div>
+                            
+                            <div class="p-4 space-y-3 max-h-80 overflow-y-auto">
+                                <!-- @MAP: activities.map(activity => ( -->
+                                <div class="flex items-start space-x-3 py-2" data-mock="true">
+                                    <div class="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <i class="fas fa-code text-white text-xs"></i>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-sm text-slate-300" data-bind="activity.description">
+                                            <strong class="text-white">Frontend Agent</strong> completed product card component with image optimization
+                                        </p>
+                                        <p class="text-xs text-slate-500 mt-1" data-bind="activity.timestamp">2 minutes ago</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start space-x-3 py-2" data-mock="true">
+                                    <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <i class="fas fa-server text-white text-xs"></i>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-sm text-slate-300" data-bind="activity.description">
+                                            <strong class="text-white">Backend Agent</strong> implemented password hashing with bcrypt
+                                        </p>
+                                        <p class="text-xs text-slate-500 mt-1" data-bind="activity.timestamp">5 minutes ago</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start space-x-3 py-2" data-mock="true">
+                                    <div class="w-8 h-8 bg-teal-600 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <i class="fas fa-bug text-white text-xs"></i>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-sm text-slate-300" data-bind="activity.description">
+                                            <strong class="text-white">QA Agent</strong> ran 15 automated tests, all passing
+                                        </p>
+                                        <p class="text-xs text-slate-500 mt-1" data-bind="activity.timestamp">8 minutes ago</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start space-x-3 py-2" data-mock="true">
+                                    <div class="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <i class="fas fa-paint-brush text-white text-xs"></i>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-sm text-slate-300" data-bind="activity.description">
+                                            <strong class="text-white">UI/UX Agent</strong> created color palette and typography system
+                                        </p>
+                                        <p class="text-xs text-slate-500 mt-1" data-bind="activity.timestamp">12 minutes ago</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start space-x-3 py-2" data-mock="true">
+                                    <div class="w-8 h-8 bg-orange-600 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <i class="fas fa-shield-alt text-white text-xs"></i>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-sm text-slate-300" data-bind="activity.description">
+                                            <strong class="text-white">Security Agent</strong> configured CORS and rate limiting
+                                        </p>
+                                        <p class="text-xs text-slate-500 mt-1" data-bind="activity.timestamp">15 minutes ago</p>
+                                    </div>
+                                </div>
+                                <!-- @END_MAP )) -->
+                            </div>
+                        </div>
+
+                        <!-- Permission Requests -->
+                        <!-- @COMPONENT: PermissionRequests -->
+                        <div class="bg-slate-800 rounded-xl border border-slate-700">
+                            <!-- @END_COMPONENT: PermissionRequests -->
+                            <div class="p-6 border-b border-slate-700">
+                                <h3 class="text-lg font-semibold flex items-center">
+                                    <i class="fas fa-key text-yellow-500 mr-3"></i>
+                                    Permission Requests
+                                    <span class="ml-2 px-2 py-1 bg-yellow-900 text-yellow-300 rounded-full text-xs">1 pending</span>
+                                </h3>
+                            </div>
+                            
+                            <div class="p-4 space-y-4">
+                                <!-- @MAP: permissionRequests.map(request => ( -->
+                                <div class="bg-slate-700 rounded-lg p-4 border-l-4 border-yellow-500" data-mock="true">
+                                    <div class="flex items-start justify-between mb-3">
+                                        <div>
+                                            <h4 class="font-medium text-white" data-bind="request.title">Download Security Libraries</h4>
+                                            <p class="text-sm text-slate-400" data-bind="request.agent">Requested by Security Specialist Agent</p>
+                                        </div>
+                                        <div class="flex space-x-2">
+                                            <button class="px-3 py-1 bg-green-600 hover:bg-green-700 text-white rounded text-xs font-medium transition-colors" data-event="click:approvePermission">
+                                                <i class="fas fa-check mr-1"></i>Approve
+                                            </button>
+                                            <button class="px-3 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-xs font-medium transition-colors" data-event="click:denyPermission">
+                                                <i class="fas fa-times mr-1"></i>Deny
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <p class="text-sm text-slate-300 mb-2" data-bind="request.description">
+                                            Agent needs to download OWASP ZAP security testing library (45MB) to perform vulnerability scanning on the application.
+                                        </p>
+                                        <div class="bg-slate-600 rounded p-3 text-xs">
+                                            <div class="flex items-center justify-between mb-2">
+                                                <span class="text-slate-400">Files to download:</span>
+                                                <span class="text-white font-medium">3 files, 45MB total</span>
+                                            </div>
+                                            <ul class="space-y-1 text-slate-400">
+                                                <li data-bind="request.files[0]">• owasp-zap-2.14.0.jar (42MB)</li>
+                                                <li data-bind="request.files[1]">• security-config.xml (2KB)</li>
+                                                <li data-bind="request.files[2]">• vulnerability-rules.json (1MB)</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center justify-between text-xs text-slate-400">
+                                        <span data-bind="request.reason">Reason: Required for automated security testing</span>
+                                        <span data-bind="request.timestamp">Requested 5 minutes ago</span>
+                                    </div>
+                                </div>
+                                <!-- @END_MAP )) -->
+                                
+                                <div class="text-center text-slate-500 text-sm py-4" data-mock="true">
+                                    <i class="fas fa-check-circle mr-2"></i>
+                                    No other permission requests at this time
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Task Breakdown -->
+                        <!-- @COMPONENT: TaskBreakdown -->
+                        <div class="bg-slate-800 rounded-xl border border-slate-700">
+                            <!-- @END_COMPONENT: TaskBreakdown -->
+                            <div class="p-6 border-b border-slate-700">
+                                <h3 class="text-lg font-semibold flex items-center">
+                                    <i class="fas fa-tasks text-indigo-500 mr-3"></i>
+                                    Task Breakdown
+                                </h3>
+                            </div>
+                            
+                            <div class="p-4 space-y-3 max-h-64 overflow-y-auto">
+                                <!-- @MAP: tasks.map(task => ( -->
+                                <div class="flex items-center space-x-3 py-2" data-mock="true">
+                                    <div class="w-6 h-6 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <i class="fas fa-check text-white text-xs"></i>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-sm text-slate-300" data-bind="task.title">Set up React.js project structure</p>
+                                        <p class="text-xs text-slate-500" data-bind="task.agent">Frontend Agent</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center space-x-3 py-2" data-mock="true">
+                                    <div class="w-6 h-6 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <i class="fas fa-check text-white text-xs"></i>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-sm text-slate-300" data-bind="task.title">Design database schema</p>
+                                        <p class="text-xs text-slate-500" data-bind="task.agent">Backend Agent</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center space-x-3 py-2" data-mock="true">
+                                    <div class="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <div class="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-sm text-slate-300" data-bind="task.title">Create user authentication system</p>
+                                        <p class="text-xs text-slate-500" data-bind="task.agent">Backend Agent</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center space-x-3 py-2" data-mock="true">
+                                    <div class="w-6 h-6 bg-purple-600 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <div class="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-sm text-slate-300" data-bind="task.title">Design checkout flow wireframes</p>
+                                        <p class="text-xs text-slate-500" data-bind="task.agent">UI/UX Agent</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center space-x-3 py-2" data-mock="true">
+                                    <div class="w-6 h-6 bg-slate-600 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <div class="w-2 h-2 bg-slate-400 rounded-full"></div>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-sm text-slate-300" data-bind="task.title">Implement payment processing</p>
+                                        <p class="text-xs text-slate-500" data-bind="task.agent">Pending assignment</p>
+                                    </div>
+                                </div>
+                                <!-- @END_MAP )) -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </main>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: MainLayout -->
+
+    <!-- Permission Modal -->
+    <!-- @COMPONENT: PermissionModal [isOpen: boolean] -->
+    <div id="permissionModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50" data-implementation="Show/hide based on permission request clicks">
+        <!-- @END_COMPONENT: PermissionModal -->
+        <div class="bg-slate-800 rounded-xl border border-slate-700 max-w-2xl w-full mx-4">
+            <div class="p-6 border-b border-slate-700">
+                <h3 class="text-xl font-semibold text-white flex items-center">
+                    <i class="fas fa-shield-alt text-orange-500 mr-3"></i>
+                    Permission Request Details
+                </h3>
+            </div>
+            
+            <div class="p-6 space-y-6">
+                <div>
+                    <h4 class="font-medium text-white mb-2">Agent Information</h4>
+                    <div class="bg-slate-700 rounded-lg p-4">
+                        <div class="flex items-center space-x-3 mb-2">
+                            <div class="w-10 h-10 bg-orange-600 rounded-full flex items-center justify-center">
+                                <i class="fas fa-shield-alt text-white text-sm"></i>
+                            </div>
+                            <div>
+                                <h5 class="font-medium text-white">Security Specialist Agent</h5>
+                                <p class="text-sm text-slate-400">Application Security & Compliance</p>
+                            </div>
+                        </div>
+                        <p class="text-sm text-slate-300">This agent specializes in identifying security vulnerabilities and implementing security best practices.</p>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-medium text-white mb-2">Requested Action</h4>
+                    <div class="bg-slate-700 rounded-lg p-4">
+                        <h5 class="font-medium text-white mb-2">Download Security Testing Tools</h5>
+                        <p class="text-sm text-slate-300 mb-4">The agent needs to download OWASP ZAP (Zed Attack Proxy) to perform automated security testing on the e-commerce application being developed.</p>
+                        
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-slate-400">Total Download Size:</span>
+                                <span class="text-white font-medium">45.2 MB</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-slate-400">Estimated Time:</span>
+                                <span class="text-white font-medium">2-3 minutes</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-slate-400">Security Impact:</span>
+                                <span class="text-green-400 font-medium">Low Risk - Industry Standard Tools</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-medium text-white mb-2">Files to be Downloaded</h4>
+                    <div class="bg-slate-700 rounded-lg p-4 space-y-2">
+                        <div class="flex items-center justify-between py-2 border-b border-slate-600">
+                            <div>
+                                <p class="text-sm font-medium text-white">owasp-zap-2.14.0.jar</p>
+                                <p class="text-xs text-slate-400">Main security testing application</p>
+                            </div>
+                            <span class="text-sm text-slate-300">42.1 MB</span>
+                        </div>
+                        <div class="flex items-center justify-between py-2 border-b border-slate-600">
+                            <div>
+                                <p class="text-sm font-medium text-white">security-config.xml</p>
+                                <p class="text-xs text-slate-400">Configuration file for testing parameters</p>
+                            </div>
+                            <span class="text-sm text-slate-300">2.1 KB</span>
+                        </div>
+                        <div class="flex items-center justify-between py-2">
+                            <div>
+                                <p class="text-sm font-medium text-white">vulnerability-rules.json</p>
+                                <p class="text-xs text-slate-400">Latest vulnerability detection rules</p>
+                            </div>
+                            <span class="text-sm text-slate-300">1.0 MB</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-6 border-t border-slate-700 flex justify-end space-x-3">
+                <button class="px-4 py-2 text-slate-300 hover:text-white transition-colors" data-event="click:closeModal">
+                    Cancel
+                </button>
+                <button class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors" data-event="click:denyPermission">
+                    <i class="fas fa-times mr-2"></i>Deny Request
+                </button>
+                <button class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors" data-event="click:approvePermission">
+                    <i class="fas fa-check mr-2"></i>Approve & Download
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // TODO: Implement business logic, API calls, and state management
+        (This is a request for a web application for AI agent automation. Let me analyze this using the design decision framework:
+
+1. Initial Analysis
+- No specific aesthetic requirements mentioned
+- Need to evaluate using the factors
+
+A. Purpose & User Needs
+- Experience-Focused: This is a tool for business automation, so user experience matters for engagement and trust
+- Utility-Focused: The primary focus is efficiency and functionality - users need to understand what agents are doing
+
+B. Content Characteristics  
+- Information-Dense: Lots of agent status, task breakdowns, logs, activity feeds
+- Some Visual elements for agent status and progress
+
+C. Market Context
+- Function-Differentiated: This is about AI automation efficiency, not visual branding
+
+D. Update Frequency
+- Stability-Valued: Business tools need consistency
+
+E. Component Complexity
+- Standard Patterns Sufficient: Dashboards, activity feeds, approval workflows are well-established patterns
+
+Count: 3+ factors are Utility-Focused/Function, so I should use a design system approach.
+
+For this type of productivity/dashboard application, Material Design or a clean system like Tailwind with dashboard patterns would work well. Given it's a business tool with lots of information display, I'll go with a clean, modern dashboard approach.
+
+The application needs:
+- Project input interface
+- Task breakdown display
+- AI agent creation and management
+- Real-time activity feed  
+- Work logs
+- Agent status dashboard
+- Permission system
+- Approval workflow
+
+I'll create a comprehensive dashboard with multiple sections showing all these features.EvUNCkgIBhACGAIqQPmO5vRlIsMGjvZsIy4SbT6qtsZDSRyQQQ9/oY9482feDhDk9REkpF24CGDAAA8gO9xg4oyZxoKMC4MKGIzlgPASDI62g8zG1A0ct3pN8RoM5sANXTLOBHn3ZjTuIjCPLXnvIS+i7wsxoQoIblV0IRJMZxddzRK7oamAgtqX++nZvy3abNbIZBBMUKFROEIq2gws4LdtfnVIRWQX8NsL8LxPDV5v6LJ6SQ2wytQ8qNSMZ3Pbxn3bLj/iNRU8sjSV3VE0NfRyb30I7xgtqXl0Izb9Z0GR2Lm7IdyYpDvzOgeyh1u+v6J+bj5GXxcWcfqJgB/5YWeh539BHnvadkDbFHAS1ZBdsfOOHtW8bH5y3Tq9edHxBfmMeCE1UZdoj9rFwaUSEs/us/Wp5Y7VkFk6EB1Z2Bm16/h8rjHaKOLWj5r+DuTErsY/Kv7j/CzvX+Xrq0tvVNZpLeEppxLm4eXnRLlDLKFGx6dS1XMAWYt6xUjLLCNPk67MkZVc5hZJaMetLfrUYScKnm/PKBA+3Tx6wk8SNIzeZz3VAIE7IDfezbYK2ke9IFJbYSKGh2l5P1pTjWiBYREQe+NFt7ut2eRb+quI6FA2ZW22mdSjcss02lik6g8OT1P88/+lncoGUoHjTmBP0kuDl312arl9cnIhs9ZbmGYhx1gCHd9j7o7X5kRzHzYb3ttLrOKnM3qlDCLu2NS8Yz4ton/TnQtXHZLV2yZ+LoBYS837nAt/mq8BNJ/QBF/00l3Ov3h3x7O1HSwQDk8UMMhC0lHfAlADz2dB5+c9oLqenHyRw3pvpaKP1NVFYvo+SZK3ldQlTCW/dUx1CnXdSibt8WFGTx4j454+4ZSsE2aM+WaUK5gTq5VU3hKuakZ6DrjsmTy0G+JV3qz5Q1YB/HSAN1BQUQescDo+FS/PHiFw86ELMVddDnZXEHgM33Hyk5UWTNTZDmykDdgLMcAavUORatUHEdVomMVekau5um/7K+kmZsAX6anAEwhFFMeYfUzeFh1QFXJz4KR4ypxR/Hz20K3TpsvLur5uWeDK3IYVuY2kghFq8TlxUVjgzG4AhyNkHTh1A7PF1IFIlVVIEyAXO80zBVt8XcrE4hob+lLfnN1plEg8GM7Ulzad8ZFkSx/h1ij40L5Kh+nhZKwx1zFhfJvarI0ZzPAAQzd0067Dth1IdhWYGI7lPUCfpekaWdPqzcxlQHrlpTLnfFmsyTNgmZKks4AMpiayb9DJOinfccmsaSPCCJ64/q5v33K8Ll2LFyVuC1yrQhjgLQN+fBoUT0RaQJCB6wyL5unzMmQ+RudZjWa+YQK3rsKSfLbB0m6aLfpUY+rTP2mG4YZrTjl2U/ykrjHNwRvCg53VPNW91OHEbMg7SdlhVAkPOvyxpYk2PxeMKLcX5as5QEOyJdiAgr33DLRTl3/rDePh4h+cfIjcFbWpFQ+T75+evD/cVjsr5hgCQ5/mYHKpbgB6rJrW1wZ9vARXOzxFv6tQR6uv4PEV7MkHle+BYPBPdzDuuD2YMyETMRlhsKFqkqWJJLt5+thpLwv33ZwXK3XTbXs/OyngiYKWmD7L8ShMbnCiQ+/OmbVIzxbplVC92Zg0QbTaCKpBehtJUbHzE6u8D0K7c4HE1OoH21i1h1zxFBgSLzYeRylI4VivNy3VPhW14xXtnE5q9+pm8Y4rI1EipGcodrBQpK4NelMOLHkZI9Lxr0fUFd0kkPQ/Bo9NlR6fAwb1i9IoPUnIxXbwnHyS8FVNQoUfMMfkzB30/HxNgMLR50E0xcra4ISZV3+YHxgJsVlGjgwDQOoq1v6DbCHS0Jc0cfjwPQ+KeAjp00qqWjkFyX3WjV92aavJwEhKYuAtvasqNfAgbSCgCY6DfgJIDJgSECsMY3UmYCmxzjrRBfZInwZit+E2SmbLuMScLUORWVK9KLBpJYkan5nt5zTrlMsfGfS78/M+8eWRrJECB6AeTBdPqJJhAAHIk5lYm3gTXdK1POHNPMewpfOXZwGHHRdTKdeSq9iWKSSs8H1mAZk0o2yMU7m4zUcsPLGDiHBIFclvCx49GsvP2scykaYR9iSt7NJAHSQITz5jXeNBhu9RaZc6DygsWLWtaKvaAIzzyRiglKnlbjBTAqG80U/TlZdc/UEPljFphpqfBJn0yCK2eHIjIN1bdAdOU/EH+5AG+3j5LyFo+/BO5p6z0hg+gzlFSnegqUJy4O48j3/0qadKj5GxGO/PmWw8WkyR992qTfhjb9UqE74mkzh3WGzh5ryLwFI2+eTvbcin+ZXZORCdDYI6gexv/FVbmNQXem8prA76IqSNeoBZnCOOc4ryFJ9DhBu646kSaBB43Rkn5rgGljaqNSSPVIIYAQ==# style
+**Design Approach**: Design System Approach using modern dashboard patterns with clean, professional aesthetic suitable for business productivity tools.
+
+**Color Palette**: 
+- Primary: #3B82F6 (blue-500)
+- Secondary: #6366F1 (indigo-500) 
+- Success: #10B981 (emerald-500)
+- Warning: #F59E0B (amber-500)
+- Error: #EF4444 (red-500)
+- Background: #F8FAFC (slate-50)
+- Surface: #FFFFFF
+- Text: #1E293B (slate-800)
+
+**Typography**: Inter font family for readability, with clear hierarchy using font weights and sizes.
+
+**Layout**: Grid-based dashboard with sidebar navigation, main content area with cards and panels for different agent activities and status.
+
+**Components**: Modern cards, status badges, progress indicators, activity timeline, modal dialogs for permissions, and clear call-to-action buttons.
+
+# directory_structure
+```json
+[
+     {"path": "production_design_mockup.html", "status": "new"}
+]
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgentFlow - AI Agent Automation Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'primary': '#3B82F6',
+                        'secondary': '#6366F1',
+                        'success': '#10B981',
+                        'warning': '#F59E0B',
+                        'error': '#EF4444',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'fadeIn': 'fadeIn 0.5s ease-in-out',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .agent-card {
+            transition: all 0.3s ease;
+        }
+        .agent-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 font-inter">
+    <!-- @COMPONENT: MainLayout -->
+    <div class="min-h-screen flex">
+        <!-- @COMPONENT: Sidebar -->
+        <div class="w-64 bg-white shadow-lg border-r border-slate-200">
+            <div class="p-6 border-b border-slate-200">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-robot text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-slate-800">AgentFlow</h1>
+                        <p class="text-sm text-slate-500">AI Automation Platform</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="p-4 space-y-2">
+                <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-lg bg-blue-50 text-blue-700 font-medium">
+                    <i class="fas fa-home w-5"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-slate-600 hover:bg-slate-100 font-medium">
+                    <i class="fas fa-plus w-5"></i>
+                    <span>New Project</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-slate-600 hover:bg-slate-100 font-medium">
+                    <i class="fas fa-users w-5"></i>
+                    <span>Agents</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-slate-600 hover:bg-slate-100 font-medium">
+                    <i class="fas fa-tasks w-5"></i>
+                    <span>Tasks</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-slate-600 hover:bg-slate-100 font-medium">
+                    <i class="fas fa-clock w-5"></i>
+                    <span>Activity Logs</span>
+                </a>
+                <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-slate-600 hover:bg-slate-100 font-medium">
+                    <i class="fas fa-cog w-5"></i>
+                    <span>Settings</span>
+                </a>
+            </nav>
+        </div>
+        <!-- @END_COMPONENT: Sidebar -->
+
+        <!-- @COMPONENT: MainContent -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- @COMPONENT: Header -->
+            <header class="bg-white border-b border-slate-200 px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">Project Dashboard</h2>
+                        <p class="text-slate-600">Manage and monitor your AI agents</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button class="relative p-2 text-slate-600 hover:text-slate-800">
+                            <i class="fas fa-bell text-xl"></i>
+                            <span class="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></span>
+                        </button>
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-slate-300 rounded-full"></div>
+                            <span class="font-medium text-slate-700" data-bind="user.name">John Doe</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <!-- @END_COMPONENT: Header -->
+
+            <!-- @COMPONENT: MainDashboard -->
+            <main class="flex-1 overflow-auto p-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- @COMPONENT: ProjectInput -->
+                    <div class="lg:col-span-2 space-y-6">
+                        <!-- Project Input Section -->
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                            <h3 class="text-lg font-semibold text-slate-800 mb-4">Create New Project</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-2">Project Description</label>
+                                    <textarea 
+                                        class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
+                                        rows="4"
+                                        placeholder="Describe your project requirements in detail..."
+                                        data-mock="true"
+                                    ></textarea>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-4">
+                                        <label class="flex items-center space-x-2">
+                                            <input type="checkbox" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                                            <span class="text-sm text-slate-600">Auto-create agents</span>
+                                        </label>
+                                        <label class="flex items-center space-x-2">
+                                            <input type="checkbox" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                                            <span class="text-sm text-slate-600">Require approval</span>
+                                        </label>
+                                    </div>
+                                    <button 
+                                        class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
+                                        data-event="click:handleProjectSubmit"
+                                    >
+                                        Start Project
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Active Agents Section -->
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                            <div class="flex items-center justify-between mb-6">
+                                <h3 class="text-lg font-semibold text-slate-800">Active Agents</h3>
+                                <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium">4 Active</span>
+                            </div>
+                            
+                            <!-- @MAP: agents.map(agent => ( -->
+                            <div class="space-y-4">
+                                <div class="agent-card p-4 border border-slate-200 rounded-lg">
+                                    <div class="flex items-start justify-between">
+                                        <div class="flex items-start space-x-4">
+                                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                                <i class="fas fa-code text-blue-600"></i>
+                                            </div>
+                                            <div class="flex-1">
+                                                <h4 class="font-semibold text-slate-800" data-bind="agent.name">Code Architect Agent</h4>
+                                                <p class="text-sm text-slate-600 mb-2" data-bind="agent.role">Designing system architecture and code structure</p>
+                                                <div class="flex items-center space-x-4">
+                                                    <span class="flex items-center space-x-2 text-sm text-slate-500">
+                                                        <i class="fas fa-clock"></i>
+                                                        <span data-bind="agent.timeActive">2h 15m</span>
+                                                    </span>
+                                                    <span class="flex items-center space-x-2 text-sm text-slate-500">
+                                                        <i class="fas fa-tasks"></i>
+                                                        <span data-bind="agent.completedTasks">3/7 tasks</span>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center space-x-2">
+                                            <span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium">Working</span>
+                                            <button class="p-1 text-slate-400 hover:text-slate-600">
+                                                <i class="fas fa-ellipsis-v"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="text-sm text-slate-600">Current Task: Creating database schema</span>
+                                            <span class="text-sm text-slate-500">65%</span>
+                                        </div>
+                                        <div class="w-full bg-slate-200 rounded-full h-2">
+                                            <div class="bg-blue-600 h-2 rounded-full" style="width: 65%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="agent-card p-4 border border-slate-200 rounded-lg">
+                                    <div class="flex items-start justify-between">
+                                        <div class="flex items-start space-x-4">
+                                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                                <i class="fas fa-paint-brush text-green-600"></i>
+                                            </div>
+                                            <div class="flex-1">
+                                                <h4 class="font-semibold text-slate-800" data-bind="agent.name">UI Designer Agent</h4>
+                                                <p class="text-sm text-slate-600 mb-2" data-bind="agent.role">Creating user interface mockups and prototypes</p>
+                                                <div class="flex items-center space-x-4">
+                                                    <span class="flex items-center space-x-2 text-sm text-slate-500">
+                                                        <i class="fas fa-clock"></i>
+                                                        <span data-bind="agent.timeActive">1h 45m</span>
+                                                    </span>
+                                                    <span class="flex items-center space-x-2 text-sm text-slate-500">
+                                                        <i class="fas fa-tasks"></i>
+                                                        <span data-bind="agent.completedTasks">2/5 tasks</span>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center space-x-2">
+                                            <span class="px-2 py-1 bg-amber-100 text-amber-800 rounded-full text-xs font-medium">Requesting Permission</span>
+                                            <button class="p-1 text-slate-400 hover:text-slate-600">
+                                                <i class="fas fa-ellipsis-v"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="text-sm text-slate-600">Current Task: Designing user dashboard</span>
+                                            <span class="text-sm text-slate-500">40%</span>
+                                        </div>
+                                        <div class="w-full bg-slate-200 rounded-full h-2">
+                                            <div class="bg-green-600 h-2 rounded-full" style="width: 40%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="agent-card p-4 border border-slate-200 rounded-lg">
+                                    <div class="flex items-start justify-between">
+                                        <div class="flex items-start space-x-4">
+                                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                                                <i class="fas fa-database text-purple-600"></i>
+                                            </div>
+                                            <div class="flex-1">
+                                                <h4 class="font-semibold text-slate-800" data-bind="agent.name">Database Specialist Agent</h4>
+                                                <p class="text-sm text-slate-600 mb-2" data-bind="agent.role">Setting up database structure and optimization</p>
+                                                <div class="flex items-center space-x-4">
+                                                    <span class="flex items-center space-x-2 text-sm text-slate-500">
+                                                        <i class="fas fa-clock"></i>
+                                                        <span data-bind="agent.timeActive">3h 02m</span>
+                                                    </span>
+                                                    <span class="flex items-center space-x-2 text-sm text-slate-500">
+                                                        <i class="fas fa-tasks"></i>
+                                                        <span data-bind="agent.completedTasks">4/6 tasks</span>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center space-x-2">
+                                            <span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium">Working</span>
+                                            <button class="p-1 text-slate-400 hover:text-slate-600">
+                                                <i class="fas fa-ellipsis-v"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="text-sm text-slate-600">Current Task: Optimizing query performance</span>
+                                            <span class="text-sm text-slate-500">80%</span>
+                                        </div>
+                                        <div class="w-full bg-slate-200 rounded-full h-2">
+                                            <div class="bg-purple-600 h-2 rounded-full" style="width: 80%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="agent-card p-4 border border-slate-200 rounded-lg">
+                                    <div class="flex items-start justify-between">
+                                        <div class="flex items-start space-x-4">
+                                            <div class="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center">
+                                                <i class="fas fa-shield-alt text-indigo-600"></i>
+                                            </div>
+                                            <div class="flex-1">
+                                                <h4 class="font-semibold text-slate-800" data-bind="agent.name">Security Agent</h4>
+                                                <p class="text-sm text-slate-600 mb-2" data-bind="agent.role">Implementing security measures and testing</p>
+                                                <div class="flex items-center space-x-4">
+                                                    <span class="flex items-center space-x-2 text-sm text-slate-500">
+                                                        <i class="fas fa-clock"></i>
+                                                        <span data-bind="agent.timeActive">1h 30m</span>
+                                                    </span>
+                                                    <span class="flex items-center space-x-2 text-sm text-slate-500">
+                                                        <i class="fas fa-tasks"></i>
+                                                        <span data-bind="agent.completedTasks">1/4 tasks</span>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center space-x-2">
+                                            <span class="px-2 py-1 bg-slate-100 text-slate-800 rounded-full text-xs font-medium">Waiting</span>
+                                            <button class="p-1 text-slate-400 hover:text-slate-600">
+                                                <i class="fas fa-ellipsis-v"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="text-sm text-slate-600">Waiting for database completion</span>
+                                            <span class="text-sm text-slate-500">25%</span>
+                                        </div>
+                                        <div class="w-full bg-slate-200 rounded-full h-2">
+                                            <div class="bg-indigo-600 h-2 rounded-full" style="width: 25%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: ProjectInput -->
+
+                    <!-- @COMPONENT: ActivitySidebar -->
+                    <div class="space-y-6">
+                        <!-- Live Activity Feed -->
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                            <h3 class="text-lg font-semibold text-slate-800 mb-4">Live Activity</h3>
+                            <div class="space-y-4 max-h-96 overflow-y-auto">
+                                <!-- @MAP: activities.map(activity => ( -->
+                                <div class="flex items-start space-x-3 animate-fadeIn">
+                                    <div class="w-2 h-2 bg-green-500 rounded-full mt-2 animate-pulse-slow"></div>
+                                    <div class="flex-1">
+                                        <p class="text-sm text-slate-800" data-bind="activity.message">Code Architect Agent completed task: Database schema design</p>
+                                        <p class="text-xs text-slate-500" data-bind="activity.timestamp">2 minutes ago</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start space-x-3 animate-fadeIn">
+                                    <div class="w-2 h-2 bg-blue-500 rounded-full mt-2 animate-pulse-slow"></div>
+                                    <div class="flex-1">
+                                        <p class="text-sm text-slate-800" data-bind="activity.message">UI Designer Agent started task: Creating login page mockup</p>
+                                        <p class="text-xs text-slate-500" data-bind="activity.timestamp">5 minutes ago</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start space-x-3">
+                                    <div class="w-2 h-2 bg-amber-500 rounded-full mt-2"></div>
+                                    <div class="flex-1">
+                                        <p class="text-sm text-slate-800" data-bind="activity.message">UI Designer Agent requesting permission to download design assets</p>
+                                        <p class="text-xs text-slate-500" data-bind="activity.timestamp">8 minutes ago</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start space-x-3">
+                                    <div class="w-2 h-2 bg-purple-500 rounded-full mt-2"></div>
+                                    <div class="flex-1">
+                                        <p class="text-sm text-slate-800" data-bind="activity.message">Database Specialist Agent optimized query performance by 40%</p>
+                                        <p class="text-xs text-slate-500" data-bind="activity.timestamp">12 minutes ago</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start space-x-3">
+                                    <div class="w-2 h-2 bg-slate-400 rounded-full mt-2"></div>
+                                    <div class="flex-1">
+                                        <p class="text-sm text-slate-800" data-bind="activity.message">Security Agent created and waiting for dependencies</p>
+                                        <p class="text-xs text-slate-500" data-bind="activity.timestamp">15 minutes ago</p>
+                                    </div>
+                                </div>
+                                <!-- @END_MAP )) -->
+                            </div>
+                        </div>
+
+                        <!-- Permission Requests -->
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                            <h3 class="text-lg font-semibold text-slate-800 mb-4">Permission Requests</h3>
+                            <div class="space-y-4">
+                                <div class="p-4 border border-amber-200 bg-amber-50 rounded-lg">
+                                    <div class="flex items-start justify-between mb-3">
+                                        <div>
+                                            <h4 class="font-medium text-slate-800">UI Designer Agent</h4>
+                                            <p class="text-sm text-slate-600">Download design assets</p>
+                                        </div>
+                                        <span class="px-2 py-1 bg-amber-100 text-amber-800 rounded-full text-xs font-medium">Pending</span>
+                                    </div>
+                                    <p class="text-sm text-slate-700 mb-3">
+                                        Requesting permission to download icon library (2.5MB) and stock photos (15MB) for the user interface design.
+                                    </p>
+                                    <div class="flex space-x-2">
+                                        <button class="px-3 py-1 bg-green-600 text-white rounded text-sm hover:bg-green-700">Approve</button>
+                                        <button class="px-3 py-1 bg-slate-200 text-slate-700 rounded text-sm hover:bg-slate-300">Deny</button>
+                                        <button class="px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700">Details</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Project Stats -->
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                            <h3 class="text-lg font-semibold text-slate-800 mb-4">Project Progress</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-sm font-medium text-slate-700">Overall Completion</span>
+                                        <span class="text-sm text-slate-500">58%</span>
+                                    </div>
+                                    <div class="w-full bg-slate-200 rounded-full h-3">
+                                        <div class="bg-blue-600 h-3 rounded-full" style="width: 58%"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="grid grid-cols-2 gap-4 pt-2">
+                                    <div class="text-center">
+                                        <div class="text-2xl font-bold text-slate-800" data-bind="stats.completedTasks">12</div>
+                                        <div class="text-sm text-slate-500">Completed Tasks</div>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="text-2xl font-bold text-slate-800" data-bind="stats.totalTasks">22</div>
+                                        <div class="text-sm text-slate-500">Total Tasks</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="text-center">
+                                        <div class="text-lg font-semibold text-green-600" data-bind="stats.activeAgents">4</div>
+                                        <div class="text-xs text-slate-500">Active Agents</div>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="text-lg font-semibold text-slate-600" data-bind="stats.timeElapsed">5h 32m</div>
+                                        <div class="text-xs text-slate-500">Time Elapsed</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: ActivitySidebar -->
+                </div>
+
+                <!-- @COMPONENT: TaskBreakdown -->
+                <div class="mt-6 bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-800 mb-6">Task Breakdown & Work Logs</h3>
+                    
+                    <div class="space-y-6">
+                        <!-- Task Category -->
+                        <div class="border border-slate-200 rounded-lg overflow-hidden">
+                            <div class="bg-slate-50 px-6 py-4 border-b border-slate-200">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-semibold text-slate-800">Backend Development</h4>
+                                    <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">In Progress</span>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <div class="space-y-4">
+                                    <!-- Individual Task -->
+                                    <div class="flex items-start space-x-4 p-4 bg-slate-50 rounded-lg">
+                                        <div class="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center mt-1">
+                                            <i class="fas fa-check text-white text-xs"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <h5 class="font-medium text-slate-800">Database Schema Design</h5>
+                                            <p class="text-sm text-slate-600 mb-2">Created comprehensive database schema with proper relationships and indexes</p>
+                                            <div class="flex items-center space-x-4 text-xs text-slate-500">
+                                                <span>Completed by Code Architect Agent</span>
+                                                <span>•</span>
+                                                <span>Duration: 45 minutes</span>
+                                                <span>•</span>
+                                                <span>2 hours ago</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-start space-x-4 p-4 border-2 border-blue-200 bg-blue-50 rounded-lg">
+                                        <div class="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center mt-1 animate-pulse-slow">
+                                            <i class="fas fa-cog text-white text-xs"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <h5 class="font-medium text-slate-800">API Endpoint Development</h5>
+                                            <p class="text-sm text-slate-600 mb-2">Currently implementing RESTful API endpoints with authentication middleware</p>
+                                            <div class="mb-3">
+                                                <div class="flex items-center justify-between mb-1">
+                                                    <span class="text-xs text-slate-600">Progress</span>
+                                                    <span class="text-xs text-slate-600">7/12 endpoints</span>
+                                                </div>
+                                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                                    <div class="bg-blue-600 h-2 rounded-full" style="width: 58%"></div>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center space-x-4 text-xs text-slate-500">
+                                                <span>Assigned to Code Architect Agent</span>
+                                                <span>•</span>
+                                                <span>Estimated: 2.5 hours remaining</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-start space-x-4 p-4 bg-slate-50 rounded-lg">
+                                        <div class="w-6 h-6 bg-slate-300 rounded-full flex items-center justify-center mt-1">
+                                            <i class="fas fa-clock text-slate-600 text-xs"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <h5 class="font-medium text-slate-800">Security Implementation</h5>
+                                            <p class="text-sm text-slate-600 mb-2">Implementing JWT authentication, rate limiting, and input validation</p>
+                                            <div class="flex items-center space-x-4 text-xs text-slate-500">
+                                                <span>Waiting for API completion</span>
+                                                <span>•</span>
+                                                <span>Assigned to Security Agent</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Another Task Category -->
+                        <div class="border border-slate-200 rounded-lg overflow-hidden">
+                            <div class="bg-slate-50 px-6 py-4 border-b border-slate-200">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-semibold text-slate-800">Frontend Development</h4>
+                                    <span class="px-3 py-1 bg-amber-100 text-amber-800 rounded-full text-sm font-medium">Pending Approval</span>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <div class="space-y-4">
+                                    <div class="flex items-start space-x-4 p-4 border-2 border-amber-200 bg-amber-50 rounded-lg">
+                                        <div class="w-6 h-6 bg-amber-500 rounded-full flex items-center justify-center mt-1">
+                                            <i class="fas fa-pause text-white text-xs"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <h5 class="font-medium text-slate-800">UI Component Library</h5>
+                                            <p class="text-sm text-slate-600 mb-2">Creating reusable UI components with consistent styling and accessibility features</p>
+                                            <div class="flex items-center space-x-4 text-xs text-slate-500">
+                                                <span>Waiting for design asset approval</span>
+                                                <span>•</span>
+                                                <span>Assigned to UI Designer Agent</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: TaskBreakdown -->
+            </main>
+            <!-- @END_COMPONENT: MainDashboard -->
+        </div>
+        <!-- @END_COMPONENT: MainContent -->
+    </div>
+    <!-- @END_COMPONENT: MainLayout -->
+
+    <!-- @COMPONENT: PermissionModal -->
+    <div id="permissionModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50" data-implementation="Modal should be toggled via JavaScript">
+        <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full m-4">
+            <div class="p-6 border-b border-slate-200">
+                <h3 class="text-lg font-semibold text-slate-800">Permission Request Details</h3>
+            </div>
+            <div class="p-6">
+                <div class="space-y-4">
+                    <div>
+                        <h4 class="font-medium text-slate-800 mb-2">UI Designer Agent - Resource Download</h4>
+                        <p class="text-sm text-slate-600">The agent is requesting permission to download the following resources:</p>
+                    </div>
+                    <div class="bg-slate-50 rounded-lg p-4">
+                        <ul class="space-y-2 text-sm">
+                            <li class="flex items-center justify-between">
+                                <span>Heroicons Icon Library</span>
+                                <span class="text-slate-500">2.5MB</span>
+                            </li>
+                            <li class="flex items-center justify-between">
+                                <span>Stock Photography Pack</span>
+                                <span class="text-slate-500">15MB</span>
+                            </li>
+                            <li class="flex items-center justify-between">
+                                <span>Font Family (Inter)</span>
+                                <span class="text-slate-500">500KB</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                        <h5 class="font-medium text-blue-800 mb-1">Why this is needed:</h5>
+                        <p class="text-sm text-blue-700">These resources are required to complete the user interface design according to the specified brand guidelines and ensure consistent iconography throughout the application.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-6 border-t border-slate-200 flex justify-end space-x-3">
+                <button class="px-4 py-2 text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200" data-event="click:closeModal">Cancel</button>
+                <button class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700" data-event="click:denyPermission">Deny</button>
+                <button class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700" data-event="click:approvePermission">Approve Download</button>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: PermissionModal -->
+
+    <script>
+        // TODO: Implement business logic, API calls, or state management
+        (function() {
+            // Demo functionality for interactive elements
+            
+            // Simulate real-time updates
+            function updateActivityFeed() {
+                // TODO: Connect to real-time WebSocket or polling mechanism
+                console.log('Activity feed would be updated here');
+            }
+            
+            // Handle permission modal
+            function showPermissionModal() {
+                document.getElementById('permissionModal').classList.remove('hidden');
+                document.getElementById('permissionModal').classList.add('flex');
+            }
+            
+            function hidePermissionModal() {
+                document.getElementById('permissionModal').classList.add('hidden');
+                document.getElementById('permissionModal').classList.remove('flex');
+            }
+            
+            // Close modal when clicking outside
+            document.getElementById('permissionModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    hidePermissionModal();
+                }
+            });
+            
+            // Simulate progress updates
+            setInterval(function() {
+                // TODO: Update agent progress from real data source
+                console.log('Progress would be updated here');
+            }, 5000);
+            
+        })();
+    </script>
+</body>
+</html>
