@@ -73,13 +73,15 @@ export default function ActivityFeed({ activities, liveActivities = [], classNam
   };
 
   return (
-    <Card className={className} data-testid="card-activity-feed">
+    <Card className={`glass-card border-0 ${className}`} data-testid="card-activity-feed">
       <CardHeader className="pb-4">
-        <CardTitle className="text-lg font-semibold text-slate-800 flex items-center" data-testid="text-activity-title">
-          <i className="fas fa-rss text-green-500 mr-3"></i>
-          Live Activity
+        <CardTitle className="text-lg font-bold text-slate-800 flex items-center" data-testid="text-activity-title">
+          <div className="w-8 h-8 bg-gradient-to-r from-green-500 to-emerald-600 rounded-lg flex items-center justify-center mr-3">
+            <i className="fas fa-rss text-white text-sm"></i>
+          </div>
+          <span>Live Activity</span>
           {liveActivities.length > 0 && (
-            <Badge className="ml-2 bg-green-100 text-green-800" data-testid="badge-live-count">
+            <Badge className="ml-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white border-0 px-2 py-1 animate-pulse shadow-lg" data-testid="badge-live-count">
               {liveActivities.length} live
             </Badge>
           )}

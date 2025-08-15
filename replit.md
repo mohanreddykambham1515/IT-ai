@@ -7,6 +7,7 @@ This is a full-stack web application that simulates an AI-powered project manage
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+UI/UX Preference: Modern, visually appealing design with better user experience.
 
 ## System Architecture
 

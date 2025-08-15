@@ -63,11 +63,16 @@ export default function ProjectInput({ onProjectCreated }: ProjectInputProps) {
   };
 
   return (
-    <Card data-testid="card-project-input">
-      <CardContent className="p-6">
-        <h3 className="text-lg font-semibold text-slate-800 mb-4" data-testid="text-project-title">
-          Create New Project
-        </h3>
+    <Card className="glass-card border-0" data-testid="card-project-input">
+      <CardContent className="p-8">
+        <div className="flex items-center space-x-3 mb-6">
+          <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center">
+            <i className="fas fa-rocket text-white"></i>
+          </div>
+          <h3 className="text-xl font-bold text-slate-800" data-testid="text-project-title">
+            Create New Project
+          </h3>
+        </div>
         <div className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-2" data-testid="label-description">
@@ -121,10 +126,20 @@ export default function ProjectInput({ onProjectCreated }: ProjectInputProps) {
             <Button
               onClick={handleSubmit}
               disabled={createProjectMutation.isPending || !description.trim()}
-              className="px-6"
+              className="modern-button px-8 py-3 text-white font-semibold rounded-xl border-0"
               data-testid="button-start-project"
             >
-              {createProjectMutation.isPending ? "Processing..." : "Start Project"}
+              {createProjectMutation.isPending ? (
+                <span className="flex items-center space-x-2">
+                  <i className="fas fa-spinner animate-spin"></i>
+                  <span>Processing...</span>
+                </span>
+              ) : (
+                <span className="flex items-center space-x-2">
+                  <i className="fas fa-rocket"></i>
+                  <span>Launch Project</span>
+                </span>
+              )}
             </Button>
           </div>
         </div>
